@@ -1,0 +1,10 @@
+#:schema ../plugin.schema.json
+id = "pinned-messages"
+name = "Pinned Messages"
+version = "2.7.4"
+contract = "1.22"
+description = "Pin important messages in a session and jump back to them from a side panel."
+
+[[stores]]
+name = "pins"
+scope = "global"

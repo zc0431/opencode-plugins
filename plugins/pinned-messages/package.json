@@ -1,0 +1,16 @@
+{
+  "name": "opencode-pinned-messages",
+  "version": "2.7.4",
+  "private": true,
+  "description": "Pin important OpenCode Desktop session messages",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && node -e \"require('fs').copyFileSync('build/init.js','init.js')\"",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.6.7",
+    "typescript": "^5.9.3"
+  }
+}
