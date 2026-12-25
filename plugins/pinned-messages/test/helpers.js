@@ -27,6 +27,8 @@ function createHarness(options = {}) {
     slotSpecs: [],
     popoverSpecs: [],
     popoverCalls: [],
+    dialogSpecs: [],
+    dialogCalls: [],
   }
   let stored = options.store || { version: 4, sessions: {} }
   let storeVersion = 1
@@ -69,7 +71,7 @@ function createHarness(options = {}) {
       pending.push(promise)
       return {}
     },
-    defer: () => {},
+    defer: (callback) => { callback(); return {} },
     wait: (seconds = 0) => new Promise((resolve) => setTimeout(resolve, seconds * 1000 * (options.waitScale ?? 1))),
     delay: (seconds = 0, callback) => {
       const timer = setTimeout(callback, seconds * 1000 * (options.waitScale ?? 1))
@@ -206,10 +208,14 @@ function createHarness(options = {}) {
         RandomId: () => `id-${++nextId}`,
         Reveal: (path) => calls.reveals.push(["reveal", path]),
       },
-      Dialog: { ConfirmAsync: async () => {
-        if (options.confirmGate) await options.confirmGate
-        return confirmResult
-      } },
+      Dialog: {
+        ConfirmAsync: async () => {
+          if (options.confirmGate) await options.confirmGate
+          return confirmResult
+        },
+        Open: (id, data) => calls.dialogCalls.push(["open", id, data]),
+        Close: () => calls.dialogCalls.push(["close"]),
+      },
       Menu: {
         OpenAsync: async (spec) => {
           calls.menuSpecs.push(spec)
@@ -228,6 +234,7 @@ function createHarness(options = {}) {
     AddCommand: (spec) => contribution("command", spec, calls.commandSpecs),
     AddSlot: (spec) => contribution("slot", spec, calls.slotSpecs),
     AddPopover: (spec) => contribution("popover", spec, calls.popoverSpecs),
+    AddDialog: (spec) => contribution("dialog", spec, calls.dialogSpecs),
   }
 
   delete require.cache[PLUGIN_PATH]
@@ -272,6 +279,11 @@ function createHarness(options = {}) {
     return calls.slotSpecs.filter((spec) => spec.id === "pinned-hover-overlay").at(-1).render(view, { width: 1200, height: 800, ...props })
   }
 
+  function renderDetailDialog(data = { sessionId: "s1", server: "local", messageId: "m1" }) {
+    const view = memoView(detailPopoverMemo)
+    return calls.dialogSpecs.filter((spec) => spec.id === "pinned-detail").at(-1).render(view, { data })
+  }
+
   function memoView(cache) {
     return {
       Memo: (key, version, build) => {
@@ -296,6 +308,7 @@ function createHarness(options = {}) {
     renderPopover,
     renderDetailPopover,
     renderHoverOverlay,
+    renderDetailDialog,
     menuItem: (id) => calls.menuItemSpecs.filter((spec) => spec.id === id).at(-1),
     getStore: () => stored,
     setStore: (value) => { stored = value },

@@ -20,7 +20,7 @@ export function setup(ctx: WindowContext): void {
     command = registerCommand(runtime)
     header.header.Refresh()
     header.popover.Refresh()
-    header.detailPopover.Refresh()
+    header.detailDialog.Refresh()
     header.hoverOverlay.Refresh()
   })
 }

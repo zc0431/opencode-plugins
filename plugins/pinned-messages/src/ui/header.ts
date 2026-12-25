@@ -7,7 +7,7 @@ import { renderPinnedList } from "./pinned-list"
 export interface HeaderContributions {
   header: Contribution
   popover: Contribution
-  detailPopover: Contribution
+  detailDialog: Contribution
   hoverOverlay: Contribution
 }
 
@@ -17,7 +17,7 @@ export function registerHeader(runtime: PinnedMessagesRuntime): HeaderContributi
   let hoverPreview: { data: PinnedDetailData; x: number; y: number } | null = null
 
   function refresh(): void {
-    for (const contribution of [header, popover, detailPopover, hoverOverlay]) contribution.Refresh()
+    for (const contribution of [header, popover, detailDialog, hoverOverlay]) contribution.Refresh()
   }
 
   function scheduleHoverClose(): void {
@@ -93,7 +93,7 @@ export function registerHeader(runtime: PinnedMessagesRuntime): HeaderContributi
             }),
           ]),
           selectedItem && selectedResource
-            ? renderDetail(runtime, data, selectedItem, selectedResource, selectedIndex, false)
+            ? renderDetail(runtime, data, selectedItem, selectedResource, selectedIndex, false, undefined, (detail) => services.Dialog.Open("pinned-detail", detail))
             : items.length
               ? renderPinnedList(runtime, data, items, resources, openHoverPreview)
               : ui.col({ w: "full", pad: 18, gap: 6, center: true }, [
@@ -105,10 +105,10 @@ export function registerHeader(runtime: PinnedMessagesRuntime): HeaderContributi
     },
   })
 
-  const detailPopover = runtime.ctx.AddPopover<PinnedDetailData>({
+  const detailDialog = runtime.ctx.AddDialog<PinnedDetailData>({
     id: "pinned-detail",
     title: runtime.t("panel.detail"),
-    width: 760,
+    size: "fullscreen",
     render: (view, props) => {
       const data = props.data
       if (!data?.sessionId || !data.messageId) return null
@@ -124,16 +124,9 @@ export function registerHeader(runtime: PinnedMessagesRuntime): HeaderContributi
       )
       if (isReference(item)) runtime.loadSnapshot(item.snapshotFile)
       const version = `${runtime.currentStoreVersion()}:${runtime.localeChanged.Version()}:${runtime.snapshotChanged.Version()}:${data.sessionId}:${server}:${item.messageId}:${resource.generation}`
-      return view.Memo("pinned-detail-popover", version, () => ui.frame({
-        w: "full",
-        maxW: 760,
-        minW: 0,
-        shrink: true,
-        pad: 10,
-        fill: "bg-strong",
-        border: "border-weak",
-        radius: 10,
-      }, [renderDetail(runtime, data, item, resource, index, true)]))
+      return view.Memo("pinned-detail-dialog", version, () => ui.col({ w: "full", h: "full", minH: 0 }, [
+        renderDetail(runtime, data, item, resource, index, true, () => services.Dialog.Close()),
+      ]))
     },
   })
 
@@ -224,5 +217,5 @@ export function registerHeader(runtime: PinnedMessagesRuntime): HeaderContributi
   })
 
   runtime.refreshHandler = refresh
-  return { header, popover, detailPopover, hoverOverlay }
+  return { header, popover, detailDialog, hoverOverlay }
 }

@@ -706,7 +706,7 @@ var PinnedMessagesRuntime = class {
 
 // src/ui/detail-view.ts
 var ui = require("@opencode/ui");
-function renderDetail(runtime, data, item, resource, index, fullscreen) {
+function renderDetail(runtime, data, item, resource, index, fullscreen, onClose, onFullscreen) {
   const server = data.server || runtime.currentServer();
   const source = runtime.snapshotSource(item);
   const roleLabel = runtime.t(item.role === "user" ? "role.user" : "role.assistant");
@@ -720,7 +720,7 @@ function renderDetail(runtime, data, item, resource, index, fullscreen) {
           icon: "close",
           size: "small",
           variant: "ghost",
-          onPress: () => runtime.services.Popover.Close()
+          onPress: () => onClose ? onClose() : runtime.services.Popover.Close()
         }) : ui.button({
           key: "pinned-detail-back",
           text: runtime.t("action.back"),
@@ -738,14 +738,7 @@ function renderDetail(runtime, data, item, resource, index, fullscreen) {
           onPress: () => {
             runtime.openDetails.delete(sessionKey(data.sessionId, server));
             runtime.detailChanged.Fire();
-            runtime.services.Popover.Open({
-              id: "pinned-detail",
-              anchorKey: "pinned-detail-fullscreen",
-              triggerKey: "pinned-detail-fullscreen",
-              side: "bottom",
-              align: "end",
-              data: { sessionId: data.sessionId, server, messageId: item.messageId }
-            });
+            onFullscreen?.({ sessionId: data.sessionId, server, messageId: item.messageId });
           }
         })] : []
       ]),
@@ -884,7 +877,7 @@ function registerHeader(runtime) {
   let hoverTask;
   let hoverPreview = null;
   function refresh() {
-    for (const contribution of [header, popover, detailPopover, hoverOverlay]) contribution.Refresh();
+    for (const contribution of [header, popover, detailDialog, hoverOverlay]) contribution.Refresh();
   }
   function scheduleHoverClose() {
     if (hoverTask) task.cancel(hoverTask);
@@ -955,7 +948,7 @@ function registerHeader(runtime) {
               onPress: () => services.Layout.OpenPanel("messages")
             })
           ]),
-          selectedItem && selectedResource ? renderDetail(runtime, data, selectedItem, selectedResource, selectedIndex, false) : items.length ? renderPinnedList(runtime, data, items, resources, openHoverPreview) : ui3.col({ w: "full", pad: 18, gap: 6, center: true }, [
+          selectedItem && selectedResource ? renderDetail(runtime, data, selectedItem, selectedResource, selectedIndex, false, void 0, (detail) => services.Dialog.Open("pinned-detail", detail)) : items.length ? renderPinnedList(runtime, data, items, resources, openHoverPreview) : ui3.col({ w: "full", pad: 18, gap: 6, center: true }, [
             ui3.text(runtime.t("panel.empty.title"), { size: 14, weight: "semibold", textAlign: "center" }),
             ui3.text(runtime.t("panel.empty.description"), { size: 12, color: "text-weak", textAlign: "center" })
           ])
@@ -963,10 +956,10 @@ function registerHeader(runtime) {
       ]));
     }
   });
-  const detailPopover = runtime.ctx.AddPopover({
+  const detailDialog = runtime.ctx.AddDialog({
     id: "pinned-detail",
     title: runtime.t("panel.detail"),
-    width: 760,
+    size: "fullscreen",
     render: (view, props) => {
       const data = props.data;
       if (!data?.sessionId || !data.messageId) return null;
@@ -982,16 +975,9 @@ function registerHeader(runtime) {
       );
       if (isReference(item)) runtime.loadSnapshot(item.snapshotFile);
       const version = `${runtime.currentStoreVersion()}:${runtime.localeChanged.Version()}:${runtime.snapshotChanged.Version()}:${data.sessionId}:${server}:${item.messageId}:${resource.generation}`;
-      return view.Memo("pinned-detail-popover", version, () => ui3.frame({
-        w: "full",
-        maxW: 760,
-        minW: 0,
-        shrink: true,
-        pad: 10,
-        fill: "bg-strong",
-        border: "border-weak",
-        radius: 10
-      }, [renderDetail(runtime, data, item, resource, index, true)]));
+      return view.Memo("pinned-detail-dialog", version, () => ui3.col({ w: "full", h: "full", minH: 0 }, [
+        renderDetail(runtime, data, item, resource, index, true, () => services.Dialog.Close())
+      ]));
     }
   });
   const hoverOverlay = runtime.ctx.AddSlot({
@@ -1077,7 +1063,7 @@ function registerHeader(runtime) {
     }
   });
   runtime.refreshHandler = refresh;
-  return { header, popover, detailPopover, hoverOverlay };
+  return { header, popover, detailDialog, hoverOverlay };
 }
 
 // src/ui/menus.ts
@@ -1311,7 +1297,7 @@ function setup(ctx) {
     command = registerCommand(runtime);
     header.header.Refresh();
     header.popover.Refresh();
-    header.detailPopover.Refresh();
+    header.detailDialog.Refresh();
     header.hoverOverlay.Refresh();
   });
 }
