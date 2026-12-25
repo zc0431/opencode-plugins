@@ -9,6 +9,8 @@ export function renderDetail(
   resource: { status: string; error?: string },
   index: number,
   fullscreen: boolean,
+  onClose?: () => void,
+  onFullscreen?: (data: PinnedPopoverData & { messageId: string }) => void,
 ) {
   const server = data.server || runtime.currentServer()
   const source = runtime.snapshotSource(item)
@@ -24,7 +26,7 @@ export function renderDetail(
               icon: "close",
               size: "small",
               variant: "ghost",
-              onPress: () => runtime.services.Popover.Close(),
+              onPress: () => onClose ? onClose() : runtime.services.Popover.Close(),
             })
           : ui.button({
               key: "pinned-detail-back",
@@ -44,14 +46,7 @@ export function renderDetail(
               onPress: () => {
                 runtime.openDetails.delete(sessionKey(data.sessionId, server))
                 runtime.detailChanged.Fire()
-                runtime.services.Popover.Open({
-                  id: "pinned-detail",
-                  anchorKey: "pinned-detail-fullscreen",
-                  triggerKey: "pinned-detail-fullscreen",
-                  side: "bottom",
-                  align: "end",
-                  data: { sessionId: data.sessionId, server, messageId: item.messageId },
-                })
+                onFullscreen?.({ sessionId: data.sessionId, server, messageId: item.messageId })
               },
             })]
           : []),

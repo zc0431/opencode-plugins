@@ -410,22 +410,15 @@ test("clicking a pinned preview opens full details and back returns to the list"
     assert.equal(returned.children[0].children[0].children[0].children[0].content, "置顶消息")
     returned.children[0].children[1].children[0].children[0].props.onPress({ key: "pinned-row-m1" })
     content.children[0].children[0].children[1].props.onPress()
-    assert.deepEqual(h.calls.popoverCalls.at(-1), ["open", {
-      id: "pinned-detail",
-      anchorKey: "pinned-detail-fullscreen",
-      triggerKey: "pinned-detail-fullscreen",
-      side: "bottom",
-      align: "end",
-      data: { sessionId: "s1", server: "local", messageId: "m1" },
-    }])
-    const wide = h.renderDetailPopover()
-    assert.equal(wide.props.maxW, 760)
-    const wideContent = wide.children[0]
+    assert.deepEqual(h.calls.dialogCalls.at(-1), ["open", "pinned-detail", { sessionId: "s1", server: "local", messageId: "m1" }])
+    assert.equal(h.calls.dialogSpecs.at(-1).size, "fullscreen")
+    const wideContent = h.renderDetailDialog().children[0]
     assert.equal(wideContent.children[0].children[0].children[0].props.text, "关闭")
     assert.equal(wideContent.children[1].props.h, 560)
     assert.equal(wideContent.children[1].props.scrollY, true)
     assert.equal(wideContent.children[1].children[0].props.source, snapshot)
-    assert.equal(h.calls.popoverCalls.some(([kind]) => kind === "close"), false)
+    wideContent.children[0].children[0].children[0].props.onPress()
+    assert.deepEqual(h.calls.dialogCalls.at(-1), ["close"])
   })
 })
 

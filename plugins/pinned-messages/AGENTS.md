@@ -13,7 +13,7 @@ The runtime entry point is `init.js`. Edit `src/init.ts`, then run `npm run buil
 - `src/app.ts` — composition root and contribution lifecycle.
 - `src/model.ts` — domain types, normalization, limits, and budgets.
 - `src/runtime.ts` — storage, snapshot, migration, export, cleanup, and navigation services.
-- `src/ui/header.ts` — header button, list/detail popovers, and hover overlay.
+- `src/ui/header.ts` — header button, list popover, fullscreen detail dialog, and hover overlay.
 - `src/ui/panel.ts` — right-side management panel.
 - `src/ui/menus.ts` — message menu, management menu, and command.
 - `src/ui/pinned-list.ts` — two-row pinned message list.
@@ -46,6 +46,7 @@ npm run check
 - `Timeline.ActiveMessage` is a cached anchor, not a visibility probe.
 - `Server.Resource` defaults to the active server. Pass `{ server }` whenever the session belongs to a captured server.
 - `Popover.Open` closes other popovers owned by the same plugin. Do not nest popovers.
+- Use `Dialog.Open` for fullscreen message details; it owns modal background and dismissal.
 - `window.overlay` is a full-window, non-hit-tested layer. Child nodes may take input.
 - There is no `stopPropagation` API. Exclude buttons from parent handlers by checking `UiEvent.key`.
 
@@ -58,7 +59,7 @@ Do not change these without an explicit product decision:
 3. Never show fake `jumping`, `stop`, or scroll-completion state.
 4. Keep the right-side management panel available.
 5. The header popover stays open after actions. Only outside click or Esc closes it.
-6. Hover preview uses `window.overlay`, not a nested popover.
+6. Hover preview uses `window.overlay`; fullscreen details use a native `Dialog`.
 7. The whole message row owns hover/click handlers. Button keys are excluded.
 8. Capture server context synchronously before queuing async mutations.
 9. Serialize export with destructive mutations.
