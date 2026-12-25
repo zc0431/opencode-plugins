@@ -33,8 +33,12 @@ OpenCode Desktop 会话消息置顶插件。
 ## 文件
 
 - `plugin.toml`：插件清单和存储声明。
-- `src/init.ts`：TypeScript 源码。
-- `init.js`：由 TypeScript 生成、供 Desktop 加载的 JavaScript 产物。
+- `src/init.ts`：插件入口，只负责组合应用。
+- `src/app.ts`：依赖组装、贡献注册和语言切换。
+- `src/model.ts`：领域类型、规范化、容量和预算规则。
+- `src/runtime.ts`：存储、快照、迁移、导出、清理和跳转服务。
+- `src/ui/`：标题栏、列表、详情、悬停预览、右侧面板和菜单模块。
+- `init.js`：由 esbuild 打包、供 Desktop 加载的单文件 JavaScript 产物。
 - `locales/zh.json`：简体中文文案。
 - `locales/en.json`：英文文案。
 - `icons/pin.svg`：置顶图标。
@@ -68,7 +72,7 @@ npm install
 npm run check
 ```
 
-`npm run check` 依次执行类型检查、构建和 51 个场景测试。`npm run build` 生成根目录的 `init.js`。
+`npm run check` 依次执行类型检查、esbuild 打包和 51 个场景测试。`npm run build` 生成根目录的单文件 `init.js`。
 
 文案跟随 OpenCode 的界面语言。目标插件契约：OpenCode Desktop `1.22`。
 
