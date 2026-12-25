@@ -1,6 +1,6 @@
 # opencode-plugins
 
-OpenCode Desktop plugins maintained by [@zc1789284658](https://github.com/zc1789284658).
+OpenCode Desktop plugins maintained by [@zc0431](https://github.com/zc0431).
 
 ## Plugins
 

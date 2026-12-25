@@ -9,8 +9,16 @@ The runtime entry point is `init.js`. Edit `src/init.ts`, then run `npm run buil
 ## Repository layout
 
 - `plugin.toml` — plugin manifest and Store declaration.
-- `src/init.ts` — authoritative TypeScript source.
-- `init.js` — generated Desktop runtime artifact; commit it with source changes.
+- `src/init.ts` — thin bootstrap entry.
+- `src/app.ts` — composition root and contribution lifecycle.
+- `src/model.ts` — domain types, normalization, limits, and budgets.
+- `src/runtime.ts` — storage, snapshot, migration, export, cleanup, and navigation services.
+- `src/ui/header.ts` — header button, list/detail popovers, and hover overlay.
+- `src/ui/panel.ts` — right-side management panel.
+- `src/ui/menus.ts` — message menu, management menu, and command.
+- `src/ui/pinned-list.ts` — two-row pinned message list.
+- `src/ui/detail-view.ts` — small and fullscreen detail renderer.
+- `init.js` — esbuild-bundled Desktop runtime artifact; commit it with source changes.
 - `locales/zh.json`, `locales/en.json` — message catalogs.
 - `icons/pin.svg`, `icons/unpin.svg` — plugin-owned icons.
 - `test/init.test.js` — behavior and host-contract tests.
@@ -27,7 +35,7 @@ npm test
 npm run check
 ```
 
-`npm run check` is the required local gate: typecheck, build, then all tests.
+`npm run check` is the required local gate: typecheck, esbuild bundle, then all tests. The bundle keeps `@opencode/plugin` and `@opencode/ui` external and emits a single `init.js`.
 
 ## Host constraints
 

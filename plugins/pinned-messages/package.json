@@ -1,16 +1,17 @@
 {
   "name": "opencode-pinned-messages",
-  "version": "2.7.4",
+  "version": "2.8.0",
   "private": true,
   "description": "Pin important OpenCode Desktop session messages",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc && node -e \"require('fs').copyFileSync('build/init.js','init.js')\"",
+    "build": "esbuild src/init.ts --bundle --platform=node --format=cjs --target=es2021 --external:@opencode/plugin --external:@opencode/ui --outfile=build/init.js && node -e \"require('fs').copyFileSync('build/init.js','init.js')\"",
     "test": "node --test \"test/*.test.js\"",
     "check": "npm run typecheck && npm run build && npm test"
   },
   "devDependencies": {
     "@opencode/plugin": "2.6.7",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   }
 }
