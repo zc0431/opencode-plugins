@@ -4,6 +4,16 @@
 
 OpenCode Desktop plugins maintained by [@zc0431](https://github.com/zc0431).
 
+### Screenshots
+
+| Pinned list | Hover preview | Command palette |
+|---|---|---|
+| ![Pinned list](plugins/pinned-messages/docs/pinned-list.png) | ![Hover preview](plugins/pinned-messages/docs/hover-preview.png) | ![Command palette](plugins/pinned-messages/docs/command-palette.png) |
+
+| Right panel | Context menu |
+|---|---|
+| ![Right panel](plugins/pinned-messages/docs/panel.png) | ![Context menu](plugins/pinned-messages/docs/context-menu.png) |
+
 ### Plugins
 
 | Plugin | Description | User docs | Agent docs |
