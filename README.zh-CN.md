@@ -4,6 +4,16 @@
 
 由 [@zc0431](https://github.com/zc0431) 维护的 OpenCode Desktop 插件集合。
 
+### 截图预览
+
+| 置顶列表 | 悬停预览 | 命令面板 |
+|---|---|---|
+| ![置顶列表](plugins/pinned-messages/docs/pinned-list.png) | ![悬停预览](plugins/pinned-messages/docs/hover-preview.png) | ![命令面板](plugins/pinned-messages/docs/command-palette.png) |
+
+| 右侧面板 | 右键菜单 |
+|---|---|
+| ![右侧面板](plugins/pinned-messages/docs/panel.png) | ![右键菜单](plugins/pinned-messages/docs/context-menu.png) |
+
 ### 插件
 
 | 插件 | 说明 | 用户文档 | Agent 文档 |
